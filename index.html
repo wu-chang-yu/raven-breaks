@@ -93,8 +93,13 @@ nav.main .icon:hover{color:var(--red)}
 .fixed{margin:0;padding:8px 0;font-weight:700;border-bottom:1px solid var(--hair)}
 .pbtns{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:4px 0 0}
 .pbtns .cta{margin:0}
-#logout{font-size:13.5px;color:var(--gray)}
-#logout:hover{color:var(--red)}
+#logout,#togglePwd,#cancelPwd{font-size:13.5px;color:var(--gray)}
+#logout:hover,#togglePwd:hover,#cancelPwd:hover{color:var(--red)}
+.utabs{display:flex;gap:20px;border-bottom:1px solid var(--hair);margin:14px 0 16px}
+.utabs button{padding:8px 0;font-weight:700;color:var(--gray);cursor:pointer}
+.utabs button.on{color:var(--ink);box-shadow:inset 0 -3px 0 var(--red)}
+.field input[readonly]{color:var(--gray);border-bottom-style:dashed}
+.pwdbox{border-top:1px solid var(--hair);margin-top:18px;padding-top:16px}
 
 /* featured box banner */
 .feat{padding:28px 0 8px}
@@ -603,15 +608,45 @@ footer a:hover{color:var(--ink)}
     <div class="ph"><h2 id="uTitle">我的資料</h2><button class="x" data-close>關閉</button></div>
     <div class="pb">
       <a class="go" href="#orders" data-close style="display:block;text-align:center;margin:16px 0 4px">查看我的訂單與出貨進度</a>
-      <p class="note" style="margin-top:12px">填一次就好，之後報名會自動帶入。資料只存在這台裝置的瀏覽器裡。</p>
-      <div class="field"><label for="fName">名字</label><input id="fName" autocomplete="name" placeholder="取件人姓名，要跟證件一樣"></div>
-      <div class="field"><label for="fLine">LINE 名稱</label><input id="fLine" placeholder="方便我們對帳"></div>
-      <div class="field"><label for="fPhone">手機號碼</label><input id="fPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="12" placeholder="例如：0912345678（店到店取貨用）"></div>
-      <div class="field"><label>寄送方式</label><p class="fixed">7-11 店到店</p></div>
-      <div class="field"><label for="fStore">7-11 門市名稱</label><input id="fStore" placeholder="例如：東英門市"></div>
-      <div class="pbtns"><button class="cta" id="saveProfile">儲存</button><button class="more" id="logout" type="button">登出</button></div>
-      <h3 style="font-size:16px;margin:30px 0 4px;border-bottom:3px solid var(--ink);padding-bottom:8px">我的報名紀錄</h3>
-      <div id="histList"></div>
+      <p class="note" style="margin-top:12px">填一次就好，之後報名會自動帶入。註冊後換手機或電腦，只要用手機號碼和密碼登入就好。</p>
+      <div id="authView">
+        <div class="utabs" id="authTabs">
+          <button type="button" class="on" data-auth="login">登入</button>
+          <button type="button" data-auth="reg">註冊</button>
+        </div>
+        <form id="loginForm">
+          <div class="field"><label for="lPhone">手機號碼</label><input id="lPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="12" placeholder="例如：0912345678"></div>
+          <div class="field"><label for="lPwd">密碼</label><input id="lPwd" type="password" autocomplete="current-password" placeholder="請輸入密碼"></div>
+          <div class="pbtns"><button class="cta" id="loginBtn" type="submit">登入</button></div>
+          <p class="note">忘記密碼請在 LINE 跟我們說，我們會幫你重設。</p>
+        </form>
+        <form id="regForm" hidden>
+          <div class="field"><label for="rName">名字</label><input id="rName" autocomplete="name" placeholder="取件人姓名，要跟證件一樣"></div>
+          <div class="field"><label for="rLine">LINE 名稱</label><input id="rLine" placeholder="方便我們對帳"></div>
+          <div class="field"><label for="rPhone">手機號碼</label><input id="rPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="12" placeholder="例如：0912345678（店到店取貨用）"></div>
+          <div class="field"><label>寄送方式</label><p class="fixed">7-11 店到店</p></div>
+          <div class="field"><label for="rStore">7-11 門市名稱</label><input id="rStore" placeholder="例如：東英門市"></div>
+          <div class="field"><label for="rPwd">密碼</label><input id="rPwd" type="password" autocomplete="new-password" placeholder="至少 6 碼"></div>
+          <div class="field"><label for="rPwd2">再輸入一次密碼</label><input id="rPwd2" type="password" autocomplete="new-password" placeholder="再輸入一次密碼"></div>
+          <div class="pbtns"><button class="cta" id="regBtn" type="submit">註冊</button></div>
+          <p class="note">忘記密碼請在 LINE 跟我們說，我們會幫你重設。</p>
+        </form>
+      </div>
+      <div id="memberView" hidden>
+        <div class="field"><label for="fName">名字</label><input id="fName" autocomplete="name" placeholder="取件人姓名，要跟證件一樣"></div>
+        <div class="field"><label for="fLine">LINE 名稱</label><input id="fLine" placeholder="方便我們對帳"></div>
+        <div class="field"><label for="fPhone">手機號碼</label><input id="fPhone" type="tel" readonly></div>
+        <div class="field"><label>寄送方式</label><p class="fixed">7-11 店到店</p></div>
+        <div class="field"><label for="fStore">7-11 門市名稱</label><input id="fStore" placeholder="例如：東英門市"></div>
+        <div class="pbtns"><button class="cta" id="saveProfile" type="button">儲存</button><button class="more" id="togglePwd" type="button">改密碼</button><button class="more" id="logout" type="button">登出</button></div>
+        <form class="pwdbox" id="pwdForm" hidden>
+          <div class="field"><label for="oldPwd">舊密碼</label><input id="oldPwd" type="password" autocomplete="current-password" placeholder="請輸入舊密碼"></div>
+          <div class="field"><label for="newPwd">新密碼</label><input id="newPwd" type="password" autocomplete="new-password" placeholder="至少 6 碼"></div>
+          <div class="pbtns"><button class="cta" id="changePwdBtn" type="submit">確認修改</button><button class="more" id="cancelPwd" type="button">取消</button></div>
+        </form>
+        <h3 style="font-size:16px;margin:30px 0 4px;border-bottom:3px solid var(--ink);padding-bottom:8px">我的報名紀錄</h3>
+        <div id="histList"></div>
+      </div>
     </div>
   </div>
 </div>
@@ -778,10 +813,13 @@ const rulesHTML = RULES.map(([t,c])=>`<div class="rule"><h3>${t}</h3><div class=
 $("#rulesFull").innerHTML = rulesHTML;
 $("#dRules").innerHTML = rulesHTML;
 
-/* ===== 購物車 & 我的資料（存在這台裝置）===== */
-let cur=null, timer=null;
-const store={get(k,d){try{return JSON.parse(localStorage.getItem("rb_"+k))??d}catch(_){return d}},set(k,v){try{localStorage.setItem("rb_"+k,JSON.stringify(v))}catch(_){}}};
+/* ===== 購物車 & 會員資料 ===== */
+let cur=null, timer=null, authTab="login";
+const escH=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+const store={get(k,d){try{return JSON.parse(localStorage.getItem("rb_"+k))??d}catch(_){return d}},set(k,v){try{localStorage.setItem("rb_"+k,JSON.stringify(v))}catch(_){}},rm(k){try{localStorage.removeItem("rb_"+k)}catch(_){}}};
 let cart=store.get("cart",[]);
+let auth=store.get("auth",null);
+if(!auth||typeof auth!=="object"||!auth.phone||!auth.token) auth=null;
 let profile=Object.assign({name:"",line:"",phone:"",store:""},store.get("profile",{}),{ship:"7-11 店到店"});
 const phoneOk=p=>/^09\d{8}$/.test(p);
 let orders=store.get("history",[]);
@@ -812,23 +850,125 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDrawers()});
 $("#cartIcon").addEventListener("click",()=>{renderCart();openDrawer("#cartDrawer")});
 $("#userIcon").addEventListener("click",()=>{fillProfile();openDrawer("#userDrawer")});
 $("#cartBody").addEventListener("click",e=>{const r=e.target.closest(".rm");if(r)toggleCart(r.dataset.b,+r.dataset.i)});
-function fillProfile(){$("#fName").value=profile.name;$("#fLine").value=profile.line;$("#fPhone").value=profile.phone;$("#fStore").value=profile.store;$("#logout").hidden=!(profile.name||profile.line||profile.phone||orders.length);resetLogout();renderHist()}
-function renderHist(){$("#histList").innerHTML=orders.length?orders.slice().reverse().map(h=>`<div class="hist"><div class="d">${h.at}${h.orderId?`・${h.orderId}`:""}</div>${h.items}<br><b class="num">${nt(h.total)}</b>${h.tickets?`　抽獎券 ${h.tickets} 張`:""}</div>`).join(""):`<p class="note">還沒有報名紀錄。</p>`}
-$("#saveProfile").addEventListener("click",()=>{
-  const phone=$("#fPhone").value.replace(/\D/g,"");
-  if(phone&&!phoneOk(phone)){toast("手機號碼要是 09 開頭的 10 碼");$("#fPhone").focus();return}
-  profile={name:$("#fName").value.trim(),line:$("#fLine").value.trim(),phone,ship:"7-11 店到店",store:$("#fStore").value.trim()};
-  store.set("profile",profile);$("#fPhone").value=phone;$("#logout").hidden=false;toast("已儲存");
+function apiPost(payload){
+  return fetch(SHOP.api,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)}).then(res=>res.json());
+}
+function setAuthTab(t){
+  authTab=t;
+  document.querySelectorAll("#authTabs button").forEach(b=>b.classList.toggle("on",b.dataset.auth===t));
+  $("#loginForm").hidden=t!=="login";
+  $("#regForm").hidden=t!=="reg";
+}
+function clearSession(clearCart){
+  ["auth","profile","history"].concat(clearCart?["cart"]:[]).forEach(k=>store.rm(k));
+  auth=null;
+  profile={name:"",line:"",phone:"",ship:"7-11 店到店",store:""};
+  orders=[];
+  if(clearCart){cart=[];renderCartIcon()}
+  oData=null;oSel.clear();$("#oId").value="";$("#oLine").value="";$("#oOut").textContent="";$("#ordView").hidden=true;
+}
+function applyMemberData(r,nextAuth){
+  if(nextAuth){auth=nextAuth;store.set("auth",auth)}
+  if(r.profile){profile=Object.assign({name:"",line:"",phone:"",store:""},r.profile,{ship:"7-11 店到店"});store.set("profile",profile)}
+  if(Array.isArray(r.history)){orders=r.history;store.set("history",orders)}
+  const last=orders.filter(o=>o.orderId).pop();
+  if(!$("#lkId").value&&last) $("#lkId").value=last.orderId;
+  if(location.hash==="#orders") orderPrefill();
+}
+function fillProfile(){
+  const loggedIn=!!(auth&&auth.token);
+  $("#authView").hidden=loggedIn;
+  $("#memberView").hidden=!loggedIn;
+  if(loggedIn){
+    $("#fName").value=profile.name; $("#fLine").value=profile.line; $("#fPhone").value=profile.phone; $("#fStore").value=profile.store;
+    $("#pwdForm").hidden=true; $("#oldPwd").value=""; $("#newPwd").value="";
+    resetLogout(); renderHist();
+  }else{
+    setAuthTab(authTab);
+  }
+}
+function renderHist(){$("#histList").innerHTML=orders.length?orders.slice().reverse().map(h=>`<div class="hist"><div class="d">${escH(h.at)}${h.orderId?`・${escH(h.orderId)}`:""}</div>${escH(h.items)}<br><b class="num">${nt(h.total)}</b>${h.tickets?`　抽獎券 ${escH(h.tickets)} 張`:""}</div>`).join(""):`<p class="note">還沒有報名紀錄。</p>`}
+$("#authTabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setAuthTab(b.dataset.auth)});
+$("#loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const phone=$("#lPhone").value.replace(/\D/g,""), password=$("#lPwd").value;
+  if(!phoneOk(phone)){toast("手機號碼要是 09 開頭的 10 碼");$("#lPhone").focus();return}
+  if(!password){toast("請輸入密碼");$("#lPwd").focus();return}
+  const btn=$("#loginBtn"); btn.disabled=true; btn.textContent="處理中…";
+  try{
+    const r=await apiPost({action:"login",phone,password});
+    if(!r.ok){toast(r.error||"登入失敗");return}
+    $("#lPwd").value="";
+    applyMemberData(r,{phone:r.profile.phone,token:r.token});
+    fillProfile(); toast("登入成功");
+  }catch(_){toast("連線失敗，請稍後再試")}
+  finally{btn.disabled=false;btn.textContent="登入"}
+});
+$("#regForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const name=$("#rName").value.trim(), line=$("#rLine").value.trim(), phone=$("#rPhone").value.replace(/\D/g,""), storeName=$("#rStore").value.trim();
+  const password=$("#rPwd").value, password2=$("#rPwd2").value;
+  if(!name){toast("請輸入名字");$("#rName").focus();return}
+  if(!line){toast("請輸入 LINE 名稱");$("#rLine").focus();return}
+  if(!phoneOk(phone)){toast("手機號碼要是 09 開頭的 10 碼");$("#rPhone").focus();return}
+  if(!storeName){toast("請輸入 7-11 門市名稱");$("#rStore").focus();return}
+  if(password.length<6){toast("密碼至少要 6 碼");$("#rPwd").focus();return}
+  if(password!==password2){toast("兩次輸入的密碼不一樣");$("#rPwd2").focus();return}
+  const btn=$("#regBtn"); btn.disabled=true; btn.textContent="處理中…";
+  try{
+    const r=await apiPost({action:"register",phone,password,name,line,store:storeName});
+    if(!r.ok){toast(r.error||"註冊失敗");return}
+    $("#rPwd").value=""; $("#rPwd2").value="";
+    applyMemberData(r,{phone:r.profile.phone,token:r.token});
+    fillProfile(); toast("註冊成功");
+  }catch(_){toast("連線失敗，請稍後再試")}
+  finally{btn.disabled=false;btn.textContent="註冊"}
+});
+$("#saveProfile").addEventListener("click",async()=>{
+  if(!auth||!auth.token){fillProfile();return}
+  const name=$("#fName").value.trim(), line=$("#fLine").value.trim(), storeName=$("#fStore").value.trim();
+  if(!name||!line||!storeName){toast("請填寫名字、LINE 名稱和 7-11 門市");return}
+  const btn=$("#saveProfile"); btn.disabled=true; btn.textContent="處理中…";
+  try{
+    const r=await apiPost({action:"updateProfile",phone:auth.phone,token:auth.token,name,line,store:storeName});
+    if(!r.ok){
+      if(r.error==="請重新登入"){clearSession(false);fillProfile()}
+      toast(r.error||"儲存失敗");return;
+    }
+    applyMemberData(r,null); toast("已儲存");
+  }catch(_){toast("連線失敗，請稍後再試")}
+  finally{btn.disabled=false;btn.textContent="儲存"}
+});
+$("#togglePwd").addEventListener("click",()=>{
+  $("#pwdForm").hidden=!$("#pwdForm").hidden;
+  if(!$("#pwdForm").hidden) $("#oldPwd").focus();
+});
+$("#cancelPwd").addEventListener("click",()=>{$("#pwdForm").hidden=true;$("#oldPwd").value="";$("#newPwd").value=""});
+$("#pwdForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!auth||!auth.token){fillProfile();return}
+  const oldPassword=$("#oldPwd").value, newPassword=$("#newPwd").value;
+  if(!oldPassword){toast("請輸入舊密碼");$("#oldPwd").focus();return}
+  if(newPassword.length<6){toast("新密碼至少要 6 碼");$("#newPwd").focus();return}
+  const btn=$("#changePwdBtn"); btn.disabled=true; btn.textContent="處理中…";
+  try{
+    const r=await apiPost({action:"changePassword",phone:auth.phone,token:auth.token,oldPassword,newPassword});
+    if(!r.ok){
+      if(r.error==="請重新登入"){clearSession(false);fillProfile()}
+      toast(r.error||"修改失敗");return;
+    }
+    $("#oldPwd").value=""; $("#newPwd").value=""; $("#pwdForm").hidden=true;
+    toast("密碼已更新");
+  }catch(_){toast("連線失敗，請稍後再試")}
+  finally{btn.disabled=false;btn.textContent="確認修改"}
 });
 let logoutArmed=false,logoutT=null;
 function resetLogout(){logoutArmed=false;clearTimeout(logoutT);$("#logout").textContent="登出"}
 $("#logout").addEventListener("click",()=>{
   if(!logoutArmed){logoutArmed=true;$("#logout").textContent="再按一次登出（會清掉這台裝置上的資料和報名紀錄）";logoutT=setTimeout(resetLogout,5000);return}
   resetLogout();
-  try{["profile","history","cart"].forEach(k=>localStorage.removeItem("rb_"+k))}catch(_){}
-  profile={name:"",line:"",phone:"",ship:"7-11 店到店",store:""};orders=[];cart=[];renderCartIcon();
-  oData=null;oSel.clear();$("#oId").value="";$("#oLine").value="";$("#oOut").textContent="";$("#ordView").hidden=true;
-  fillProfile();toast("已登出");
+  clearSession(true);
+  fillProfile(); toast("已登出");
 });
 function buildMsg(items,orderId){
   const ids=[...new Set(items.map(x=>x.b))];
@@ -845,6 +985,7 @@ LINE：${profile.line||"（請填寫）"}
 }
 $("#checkoutBtn").addEventListener("click",async()=>{
   const items=cartItems(); if(!items.length) return;
+  if(!auth||!auth.token||!phoneOk(auth.phone||"")){toast("請先註冊或登入");fillProfile();openDrawer("#userDrawer");return}
   if(!profile.name||!profile.line||!phoneOk(profile.phone||"")||!profile.store){toast("請先填好名字、LINE、手機和 7-11 門市");fillProfile();openDrawer("#userDrawer");return}
   const sum=items.reduce((a,x)=>a+x.slot.price,0);
   let orderId="", count=raffleOn()?tickets(sum):0;
@@ -868,6 +1009,21 @@ $("#checkoutBtn").addEventListener("click",async()=>{
   store.set("history",orders); cart=[]; store.set("cart",cart); renderCartIcon(); if(cur)renderSlots();
   $("#checkoutBtn").disabled=true;
 });
+async function syncMe(){
+  if(!auth||!auth.phone||!auth.token||!SHOP.api) return;
+  try{
+    const r=await apiPost({action:"me",phone:auth.phone,token:auth.token});
+    if(r.ok){
+      applyMemberData(r,null);
+      if($("#userDrawer").classList.contains("on")) fillProfile();
+    }else if(r.error==="請重新登入"){
+      clearSession(false);
+      if($("#userDrawer").classList.contains("on")) fillProfile();
+      toast("請重新登入");
+    }
+  }catch(_){}
+}
+syncMe();
 
 /* ===== 團拆頁 ===== */
 function countdown(){
@@ -923,7 +1079,6 @@ $("#copyAcct").addEventListener("click",async()=>{try{await navigator.clipboard.
 renderCartIcon();
 
 /* ===== 我的訂單 ===== */
-const escH=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
 const OST={unpaid:"待付款",waiting:"等開盒",ready:"在倉庫",requested:"申請寄出",shipped:"已寄出"};
 let oData=null, oFilter="", oSel=new Set();
 function orderPrefill(){
